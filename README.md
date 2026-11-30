@@ -1,6 +1,6 @@
 # sb-sl7
 
-Library for easy access to information inside a text-messae, like HL7-Messages used in Health communication.
+Library for easy access to information inside a text message, like HL7-Messages used in Health communication.
 
 This Project is a typescript migration from our internal repository.
 We decided to published it under the LGPL-v3 during the rad-on-fhir - Project.
@@ -10,7 +10,7 @@ Documentation is still mostly missing - please see the Example below.
 ### Example usage:
 
 ```javascript
-const Message = require("../dist/main.js").Message;
+const { Message, Part } = require("@sourceblock-ug/sb-sl7");
 
 const msgString =
   "MSH|^~\\&|SOME|SYSTEM|ANOTHER|SYSTEM|20210301090416||ORM^O01|1000000|P|2.5|||AL|NE||8859/15|\n" +
@@ -35,10 +35,27 @@ sl7Msg.set("PID-3[2]", "9009009");
 sl7Msg.set("NTE[2]-2", "Note 2, line 1\nNote 2, Line 2");
 
 // Add a Part:
-const Part = require("../dist/main.js").Part;
 sl7Msg.addPart(
   new Part("NTE|3|Note 3\nNote 3, Line 2\nNote 3, Line 3\nNote 3, Line 4\n"),
 );
+```
+
+### Character sets
+
+A `Message` built from a `Buffer` is decoded with the character set named in MSH-18
+(`8859/x`, `UNICODE UTF-16`, `ASCII`); anything else is read as UTF-8. The same logic is
+available as `decode(buffer, hl7Encoding, onError?)`. The library never writes to the console:
+if decoding fails it falls back to UTF-8 and reports the error to `onError`, if given.
+
+### Development
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm test        # Vitest
+npm run lint    # ESLint and Prettier
+npm run build   # compiles to dist/
 ```
 
 ### Future Tasks
