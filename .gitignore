@@ -7,3 +7,6 @@ pnpm-lock.yaml
 .npmrc
 package-lock.json
 yarn.lock
+dist
+coverage
+.DS_Store
