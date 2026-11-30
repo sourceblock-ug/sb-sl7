@@ -6,6 +6,7 @@ import { FieldList } from "./filed_list";
 import { Part } from "./part";
 import { Message } from "./message";
 import { RuleSet } from "./ruleset";
+import { decode } from "./decoder";
 
 import { msh } from "./rulesets/rule_msh";
 
@@ -23,4 +24,8 @@ export {
   Part,
   Message,
   RuleSet,
+  decode,
 };
+
+export type { DecodeErrorHandler } from "./decoder";
+export type { AnyStructure } from "./structure";

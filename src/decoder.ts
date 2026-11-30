@@ -1,8 +1,20 @@
 import * as iconv from "iconv-lite";
 
-export default function decoder(
+/**
+ * Called when a buffer could not be decoded with the requested encoding.
+ */
+export type DecodeErrorHandler = (error: unknown, hl7Encoding: string) => void;
+
+/**
+ * Decodes a message buffer using the character set named in MSH-18.
+ *
+ * Unsupported encodings and decoding errors fall back to UTF-8. The library
+ * never writes to the console; pass `onError` to learn about a failed decode.
+ */
+export function decode(
   msgBuffer: Buffer,
-  hl7Encoding: string
+  hl7Encoding: string,
+  onError?: DecodeErrorHandler,
 ): string {
   try {
     if (hl7Encoding.startsWith("8859/")) {
@@ -15,7 +27,9 @@ export default function decoder(
       return iconv.decode(msgBuffer, "ascii");
     }
   } catch (e) {
-    console.error("Error during decode: ", e);
+    onError?.(e, hl7Encoding);
   }
   return msgBuffer.toString(); // Fallback if encoding is not supported.
 }
+
+export default decode;
