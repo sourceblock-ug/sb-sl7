@@ -39,10 +39,13 @@ export class Message extends Structure<Part> {
     let msgStr = buffer.toString();
     if (msgStr.startsWith("MSH") && msgStr.length > 5) {
       const mySplit = msgStr.substring(3, 4);
-      const parts = msgStr.split(mySplit);
+      // Only the MSH segment counts: without a trailing separator the last
+      // field would otherwise run into the next segment.
+      const parts = msgStr.split(/\r\n|\r|\n/, 1)[0].split(mySplit);
       let encoding: string | null = null;
-      if (parts.length >= 19) {
-        encoding = parts[18];
+      // MSH-1 is the field separator itself, so MSH-18 is the 18th part.
+      if (parts.length >= 18) {
+        encoding = parts[17];
       }
       if (
         encoding !== null &&
