@@ -36,7 +36,7 @@ export class RuleSet {
         return this.getChild(pos).ruleSet(
           path.substring(path.indexOf(".") + 1)
         );
-      } catch (ignored) {
+      } catch {
         // ignore the Error
       }
     }

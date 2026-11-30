@@ -1,25 +1,18 @@
 {
   "compilerOptions": {
-    "target": "es2015",
-    "lib": ["es6"],
-    "module": "commonjs",
-    "rootDir": "./src",
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "node16",
+    "moduleResolution": "node16",
+    "types": ["node"],
     "declaration": true,
     "declarationMap": true,
-    "resolveJsonModule": true,
-    "allowJs": false,
-    "maxNodeModuleJsDepth": 8,
     "sourceMap": true,
-    "outDir": "./dist",
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "strict": true,
-    "noImplicitAny": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "exclude": [
-    "node_modules",
-    "dist",
-    "test"
-  ]
+  "include": ["src", "test", "*.mts", "*.mjs"]
 }

@@ -1,3 +1,4 @@
+import type { AnyStructure } from "./structure";
 import { Structure } from "./structure";
 import { RuleSet } from "./ruleset";
 import { Part } from "./part";
@@ -26,7 +27,7 @@ export class Message extends Structure<Part> {
     return this.messageChars.substring(idx, idx + 1);
   }
 
-  parse(content: string | Date | unknown, parent?: Structure<any> | number) {
+  parse(content: string | Date | unknown, parent?: AnyStructure | number) {
     if (content instanceof Buffer) {
       // PreFlight for Encoding in Buffer
       content = Message.encodingPreFlight(content);
@@ -126,7 +127,7 @@ export class Message extends Structure<Part> {
     return parseParts;
   }
 
-  fieldForKey(key: number | string, create = true): Structure<any> | null {
+  fieldForKey(key: number | string, create = true): AnyStructure | null {
     let item = 0;
     if (typeof key === "string" && key.indexOf("[") >= 0) {
       item = Math.max(
