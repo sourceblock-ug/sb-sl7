@@ -43,7 +43,7 @@ export class SubComponent extends Structure<SubComponent> {
   }
 
   protected createChildStructure(
-    content: string | Date | unknown | undefined
+    content: string | Date | unknown | undefined,
   ): SubComponent {
     return new SubComponent(content, this);
   }

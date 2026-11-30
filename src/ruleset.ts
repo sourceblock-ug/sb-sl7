@@ -34,7 +34,7 @@ export class RuleSet {
       try {
         const pos = parseInt(path.substring(0, path.indexOf(".")), 10);
         return this.getChild(pos).ruleSet(
-          path.substring(path.indexOf(".") + 1)
+          path.substring(path.indexOf(".") + 1),
         );
       } catch {
         // ignore the Error
@@ -103,12 +103,12 @@ export class RuleSet {
   public cloneRuleSet(
     name?: string | null,
     desc?: string | null,
-    anz?: string | null
+    anz?: string | null,
   ) {
     const copy = new RuleSet(
       name === undefined || name == null || name === "" ? this._name : name,
       desc === undefined || desc == null || desc === "" ? this._desc : desc,
-      anz === undefined || anz == null || anz === "" ? this._anz : anz
+      anz === undefined || anz == null || anz === "" ? this._anz : anz,
     );
     this.children.forEach((value) => {
       copy.addChild(value.cloneRuleSet());

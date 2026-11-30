@@ -51,7 +51,8 @@ describe("decode", () => {
   });
 
   it("is used when a Message is parsed from a Buffer", () => {
-    const text = "MSH|^~\\&|A|B|C|D|20210301090416||ADT^A08|1|P|2.5||||||8859/15\rPID|1||1||Müller\r";
+    const text =
+      "MSH|^~\\&|A|B|C|D|20210301090416||ADT^A08|1|P|2.5||||||8859/15\rPID|1||1||Müller\r";
 
     const msg = new Message(Buffer.from(text, "latin1"));
 

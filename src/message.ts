@@ -135,7 +135,7 @@ export class Message extends Structure<Part> {
     if (typeof key === "string" && key.indexOf("[") >= 0) {
       item = Math.max(
         0,
-        parseInt(key.substring(key.indexOf("[") + 1, key.indexOf("]")), 10) - 1
+        parseInt(key.substring(key.indexOf("[") + 1, key.indexOf("]")), 10) - 1,
       );
       key = key.substring(0, key.indexOf("["));
     }
@@ -186,10 +186,10 @@ export class Message extends Structure<Part> {
             parseInt(
               parts[1].substring(
                 parts[1].indexOf("[") + 1,
-                parts[1].indexOf("]")
+                parts[1].indexOf("]"),
               ),
-              10
-            )
+              10,
+            ),
           );
           const key = parts[1].substring(0, parts[1].indexOf("["));
           parts[1] = `${parseInt(key, 10) - 1}[${item}]`;
@@ -212,16 +212,16 @@ export class Message extends Structure<Part> {
       dt = new Date();
     }
     return `${dt.getFullYear()}${`0${dt.getMonth() + 1}`.slice(
-      -2
+      -2,
     )}${`0${dt.getDate()}`.slice(-2)}${`0${dt.getHours()}`.slice(
-      -2
+      -2,
     )}${`0${dt.getMinutes()}`.slice(-2)}${`0${dt.getSeconds()}`.slice(-2)}`;
   }
 
   public static createResponse(
     source: Message | string | unknown,
     code?: string,
-    message?: string
+    message?: string,
   ): Message {
     const msg: Message =
       source instanceof Message ? source : new Message(source);

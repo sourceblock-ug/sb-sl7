@@ -14,7 +14,7 @@ describe("Message", () => {
 
     it("should respect Message Chars", () => {
       const msg2 = new Message(
-        "MSH$(~\\&$SOME$SYSTEM$ANOTHER$SYSTEM$20210301090416$$ORM(R01$1000000$P$2.5$$$AL$NE$$8859/15$\n"
+        "MSH$(~\\&$SOME$SYSTEM$ANOTHER$SYSTEM$20210301090416$$ORM(R01$1000000$P$2.5$$$AL$NE$$8859/15$\n",
       );
       expect(msg2.getString("MSH-3")).toBe("SOME");
       expect(msg2.getString("MSH-9.1")).toBe("ORM");
@@ -23,7 +23,7 @@ describe("Message", () => {
 
     it("should not be Empty Message Chars", () => {
       const msg2 = new Message(
-        "MSH$(~\\&$SOME$SYSTEM$ANOTHER$SYSTEM$20210301090416$$ORM(R01$1000000$P$2.5$$$AL$NE$$8859/15$\rNTE$1$Some~Cool~Data\r"
+        "MSH$(~\\&$SOME$SYSTEM$ANOTHER$SYSTEM$20210301090416$$ORM(R01$1000000$P$2.5$$$AL$NE$$8859/15$\rNTE$1$Some~Cool~Data\r",
       );
       expect(msg2.get("MSH-3")?.isEmpty()).toBe(false);
       expect(msg2.get("MSH-3[1]")?.isEmpty()).toBe(false);
@@ -77,7 +77,7 @@ describe("Message", () => {
       expect(msg.render()).toBe(
         "MSH|^~\\&|\r" +
           "NTE|B^&&Note 1~~C^Note 2\r" +
-          "ZZZ||||||||||||||||||~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^&\r"
+          "ZZZ||||||||||||||||||~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^&\r",
       );
       msg.cleanup();
       expect(msg.render()).toBe("MSH|^~\\&|\rNTE|B^&&Note 1~~C^Note 2\r"); // with ending "~";

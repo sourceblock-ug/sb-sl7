@@ -3,7 +3,7 @@ import { RuleSet } from "../ruleset";
 export const msh: RuleSet = new RuleSet("MSH", "Message Header", "1");
 
 msh.addChild(
-  new RuleSet("EncodingChars", "Encoding Characters of this Message", "1")
+  new RuleSet("EncodingChars", "Encoding Characters of this Message", "1"),
 ); // 0 + 1
 
 const msh2 = new RuleSet("sApp", "Sending Application", "1");
