@@ -1,15 +1,36 @@
+import type { AnyStructure } from "./structure";
 import { Structure } from "./structure";
 import { RuleSet } from "./ruleset";
 import { Part } from "./part";
+import type { DecodeErrorHandler } from "./decoder";
+import * as iconv from "iconv-lite";
 import decoder from "./decoder";
+
+export interface MessageOptions {
+  /**
+   * Character set of a `Buffer`, in the notation of MSH-18 (`8859/1`,
+   * `UNICODE UTF-16`, ...). If given, it is used instead of MSH-18, which is
+   * left as it is. Ignored for content that is not a `Buffer`.
+   */
+  encoding?: string;
+
+  /**
+   * Called when a `Buffer` could not be decoded with its character set
+   * (`encoding`, otherwise MSH-18) and was read as UTF-8 instead.
+   */
+  onDecodeError?: DecodeErrorHandler;
+}
 
 export class Message extends Structure<Part> {
   private messageChars = "|^~\\&";
 
   private msgRuleSet: RuleSet | null = null;
 
-  constructor(content?: string | Date | unknown) {
+  private readonly options: MessageOptions;
+
+  constructor(content?: string | Date | unknown, options?: MessageOptions) {
     super(undefined, undefined);
+    this.options = options ?? {};
     if (content instanceof RuleSet) {
       this.msgRuleSet = content as RuleSet;
     } else if (content !== undefined) {
@@ -26,29 +47,72 @@ export class Message extends Structure<Part> {
     return this.messageChars.substring(idx, idx + 1);
   }
 
-  parse(content: string | Date | unknown, parent?: Structure<any> | number) {
+  parse(content: string | Date | unknown, parent?: AnyStructure | number) {
     if (content instanceof Buffer) {
       // PreFlight for Encoding in Buffer
-      content = Message.encodingPreFlight(content);
+      const { encoding, onDecodeError } = this.options;
+      content =
+        encoding === undefined
+          ? Message.encodingPreFlight(content, onDecodeError)
+          : decoder(content, encoding, onDecodeError);
     }
     super.parse(content, parent);
   }
 
-  private static encodingPreFlight(buffer: Buffer): string {
+  /**
+   * Tells UTF-16 by its byte order mark or by the zero byte next to the "M"
+   * of "MSH".
+   */
+  private static utf16Of(buffer: Buffer): "UTF-16BE" | "UTF-16LE" | null {
+    if (buffer.length < 2) {
+      return null;
+    }
+    const [first, second] = buffer;
+    if (
+      (first === 0xfe && second === 0xff) ||
+      (first === 0 && second === 0x4d)
+    ) {
+      return "UTF-16BE";
+    }
+    if (
+      (first === 0xff && second === 0xfe) ||
+      (first === 0x4d && second === 0)
+    ) {
+      return "UTF-16LE";
+    }
+    return null;
+  }
+
+  private static encodingPreFlight(
+    buffer: Buffer,
+    onDecodeError?: DecodeErrorHandler,
+  ): string {
+    const utf16 = Message.utf16Of(buffer);
+    if (utf16 !== null) {
+      // Read as UTF-8, a UTF-16 message does not start with "MSH", so MSH-18
+      // could not be found.
+      return iconv.decode(buffer, utf16);
+    }
     let msgStr = buffer.toString();
     if (msgStr.startsWith("MSH") && msgStr.length > 5) {
       const mySplit = msgStr.substring(3, 4);
-      const parts = msgStr.split(mySplit);
+      // Only the MSH segment counts: without a trailing separator the last
+      // field would otherwise run into the next segment.
+      const parts = msgStr.split(/\r\n|\r|\n/, 1)[0].split(mySplit);
       let encoding: string | null = null;
-      if (parts.length >= 19) {
-        encoding = parts[18];
+      // MSH-1 is the field separator itself, so MSH-18 is the 18th part.
+      if (parts.length >= 18) {
+        // MSH-18 may repeat (alternate character sets); the first one is the
+        // character set of the message.
+        const repetition = msgStr.substring(5, 6);
+        encoding = parts[17].split(repetition)[0].trim();
       }
       if (
         encoding !== null &&
         encoding !== "" &&
         encoding !== "UNICODE UTF-8"
       ) {
-        msgStr = decoder(buffer, encoding);
+        msgStr = decoder(buffer, encoding, onDecodeError);
       }
     }
     return msgStr;
@@ -126,12 +190,12 @@ export class Message extends Structure<Part> {
     return parseParts;
   }
 
-  fieldForKey(key: number | string, create = true): Structure<any> | null {
+  fieldForKey(key: number | string, create = true): AnyStructure | null {
     let item = 0;
     if (typeof key === "string" && key.indexOf("[") >= 0) {
       item = Math.max(
         0,
-        parseInt(key.substring(key.indexOf("[") + 1, key.indexOf("]")), 10) - 1
+        parseInt(key.substring(key.indexOf("[") + 1, key.indexOf("]")), 10) - 1,
       );
       key = key.substring(0, key.indexOf("["));
     }
@@ -182,10 +246,10 @@ export class Message extends Structure<Part> {
             parseInt(
               parts[1].substring(
                 parts[1].indexOf("[") + 1,
-                parts[1].indexOf("]")
+                parts[1].indexOf("]"),
               ),
-              10
-            )
+              10,
+            ),
           );
           const key = parts[1].substring(0, parts[1].indexOf("["));
           parts[1] = `${parseInt(key, 10) - 1}[${item}]`;
@@ -208,16 +272,16 @@ export class Message extends Structure<Part> {
       dt = new Date();
     }
     return `${dt.getFullYear()}${`0${dt.getMonth() + 1}`.slice(
-      -2
+      -2,
     )}${`0${dt.getDate()}`.slice(-2)}${`0${dt.getHours()}`.slice(
-      -2
+      -2,
     )}${`0${dt.getMinutes()}`.slice(-2)}${`0${dt.getSeconds()}`.slice(-2)}`;
   }
 
   public static createResponse(
     source: Message | string | unknown,
     code?: string,
-    message?: string
+    message?: string,
   ): Message {
     const msg: Message =
       source instanceof Message ? source : new Message(source);

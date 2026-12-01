@@ -1,3 +1,4 @@
+import type { AnyStructure } from "./structure";
 import { Structure } from "./structure";
 import { FieldList } from "./filed_list";
 import { SubComponent } from "./sub_component";
@@ -7,7 +8,7 @@ export class Part extends Structure<FieldList> {
 
   private _msh: SubComponent;
 
-  constructor(content?: string | Date | unknown, parent?: Structure<any>) {
+  constructor(content?: string | Date | unknown, parent?: AnyStructure) {
     super(undefined, undefined);
     this._msh = new SubComponent("", this);
     if (content !== undefined) {
@@ -75,7 +76,7 @@ export class Part extends Structure<FieldList> {
     return r;
   }
 
-  fieldForKey(key: number | string, create = true): Structure<any> | null {
+  fieldForKey(key: number | string, create = true): AnyStructure | null {
     let item = 0;
     if (typeof key === "string" && key.indexOf("[") >= 0) {
       const s = key.substring(key.indexOf("[") + 1, key.indexOf("]"));

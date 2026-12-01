@@ -1,23 +1,28 @@
-/* eslint-disable class-methods-use-this,@typescript-eslint/no-explicit-any */
 import type { RuleSet } from "./ruleset";
 
 // noinspection JSUnusedGlobalSymbols
-export abstract class Structure<T extends Structure<any>> {
-  protected parent?: Structure<any>;
+/**
+ * Any node of the message tree, whatever its child type is.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyStructure = Structure<any>;
+
+export abstract class Structure<T extends AnyStructure> {
+  protected parent?: AnyStructure;
 
   protected children: T[] = [];
 
-  constructor(content?: string | Date | unknown, parent?: Structure<any>) {
+  constructor(content?: string | Date | unknown, parent?: AnyStructure) {
     if (content !== undefined) {
       this.parse(content, parent);
     }
   }
 
-  public setParent(parent?: Structure<any>) {
+  public setParent(parent?: AnyStructure) {
     this.parent = parent;
   }
 
-  public getParent(): Structure<any> | undefined {
+  public getParent(): AnyStructure | undefined {
     return this.parent;
   }
 
@@ -75,7 +80,7 @@ export abstract class Structure<T extends Structure<any>> {
 
   public parse(
     content: string | Date | unknown,
-    parent?: Structure<any> | number
+    parent?: AnyStructure | number,
   ) {
     let parseField = -1;
     if (parent !== undefined) {
@@ -117,9 +122,9 @@ export abstract class Structure<T extends Structure<any>> {
       strContent = `${content.getFullYear()}${`0${
         content.getMonth() + 1
       }`.slice(-2)}${`0${content.getDate()}`.slice(
-        -2
+        -2,
       )}${`0${content.getHours()}`.slice(-2)}${`0${content.getMinutes()}`.slice(
-        -2
+        -2,
       )}${`0${content.getSeconds()}`.slice(-2)}`;
     } else if (
       typeof content === "object" &&
@@ -193,7 +198,7 @@ export abstract class Structure<T extends Structure<any>> {
     if (escape !== null) {
       result = result.replace(
         new RegExp(Structure.escapeRegExp(myChar)),
-        escape + myChar
+        escape + myChar,
       );
       if (result.endsWith(escape)) {
         result += escape;
@@ -255,10 +260,7 @@ export abstract class Structure<T extends Structure<any>> {
     return r;
   }
 
-  public fieldForKey(
-    key: number | string,
-    create = true
-  ): Structure<any> | null {
+  public fieldForKey(key: number | string, create = true): AnyStructure | null {
     const keyNr: number = typeof key === "string" ? parseInt(key, 10) : key;
     if (Number.isInteger(keyNr)) {
       return this.fieldAtIndex(keyNr - 1, create);
@@ -273,7 +275,7 @@ export abstract class Structure<T extends Structure<any>> {
       : selector;
   }
 
-  public get(selector: string | Array<string>): Structure<any> | null {
+  public get(selector: string | Array<string>): AnyStructure | null {
     const parts = this.extractParts(selector);
     const first = parts.shift();
     if (first !== undefined) {
@@ -310,7 +312,7 @@ export abstract class Structure<T extends Structure<any>> {
     );
   }
 
-  public equals(value: null | undefined | Structure<any> | string) {
+  public equals(value: null | undefined | AnyStructure | string) {
     if (value === null || value === undefined) {
       return false;
     }
@@ -321,14 +323,14 @@ export abstract class Structure<T extends Structure<any>> {
   }
 
   public getString(selector: string | Array<string>): string {
-    const r: Structure<any> | null = this.get(selector);
+    const r: AnyStructure | null = this.get(selector);
     if (r !== null) return r.render();
     return "";
   }
 
   public set(
     selector: string | Array<string>,
-    content: string | Date | unknown
+    content: string | Date | unknown,
   ): void {
     const field = this.get(selector);
     if (field != null) {
@@ -345,7 +347,7 @@ export abstract class Structure<T extends Structure<any>> {
       const lastEmptyIndex = this.lastEmptyIndex();
       this.children.splice(
         lastEmptyIndex,
-        this.children.length - lastEmptyIndex
+        this.children.length - lastEmptyIndex,
       );
     }
   }
@@ -387,7 +389,7 @@ export abstract class Structure<T extends Structure<any>> {
         parseInt(str.substring(6, 6 + 2), 10),
         parseInt(str.substring(8, 8 + 2), 10),
         parseInt(str.substring(10, 10 + 2), 10),
-        parseInt(str.substring(12, 12 + 2), 10)
+        parseInt(str.substring(12, 12 + 2), 10),
       );
     }
     return new Date();

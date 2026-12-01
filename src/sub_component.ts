@@ -1,9 +1,10 @@
+import type { AnyStructure } from "./structure";
 import { Structure } from "./structure";
 
 export class SubComponent extends Structure<SubComponent> {
   private content: string | Buffer;
 
-  constructor(content?: string | Date | unknown, parent?: Structure<any>) {
+  constructor(content?: string | Date | unknown, parent?: AnyStructure) {
     super(undefined, undefined);
     this.content = "";
     if (content !== undefined) {
@@ -31,7 +32,7 @@ export class SubComponent extends Structure<SubComponent> {
     return this.content.length === 0;
   }
 
-  parse(content: string | Date | unknown, parent?: Structure<any> | number) {
+  parse(content: string | Date | unknown, parent?: AnyStructure | number) {
     if (parent !== undefined && parent instanceof Structure) {
       this.setParent(parent);
     }
@@ -42,7 +43,7 @@ export class SubComponent extends Structure<SubComponent> {
   }
 
   protected createChildStructure(
-    content: string | Date | unknown | undefined
+    content: string | Date | unknown | undefined,
   ): SubComponent {
     return new SubComponent(content, this);
   }
