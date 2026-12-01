@@ -28,4 +28,5 @@ export {
 };
 
 export type { DecodeErrorHandler } from "./decoder";
+export type { MessageOptions } from "./message";
 export type { AnyStructure } from "./structure";

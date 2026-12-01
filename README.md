@@ -43,13 +43,22 @@ sl7Msg.addPart(
 ### Character sets
 
 A `Message` built from a `Buffer` is decoded with the character set named in MSH-18
-(`8859/x`, `UNICODE UTF-16`, `ASCII`); anything else is read as UTF-8. The same logic is
-available as `decode(buffer, hl7Encoding, onError?)`. The library never writes to the console:
-if decoding fails it falls back to UTF-8 and reports the error to `onError`, if given.
+(`8859/x`, `UNICODE UTF-16`, `ASCII`, `UNICODE UTF-8`); if MSH-18 repeats, the first entry counts.
+UTF-16 is recognised by its byte order mark or its first bytes.
+The bytes must match MSH-18: a system that converts the encoding of a message has to change
+MSH-18 as well, otherwise the text is read wrongly.
+
+The same logic is available as `decode(buffer, hl7Encoding, onError?)`. The library never writes
+to the console: a character set it does not support and a failed decode are read as UTF-8 and
+reported to `onError`, or to `new Message(buffer, { onDecodeError })`.
+
+To read a buffer with a character set other than the one in MSH-18, pass it explicitly:
+`new Message(buffer, { encoding: "8859/1" })`. MSH-18 itself is not changed.
 
 ### Development
 
-Requires Node.js 20 or newer.
+Development requires Node.js 22.13 or newer, or 24 (Vitest 5 and ESLint 10); the library itself
+runs on Node.js 20 or newer.
 
 ```bash
 npm install
